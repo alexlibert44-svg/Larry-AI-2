@@ -3,13 +3,26 @@ info:
   # Do not change the title, if the title changes, the import paths will be broken
   title: Api
   version: 0.1.0
-  description: API specification
+  description: Your Time with Larry AI - API specification
 servers:
   - url: /api
     description: Base API path
 tags:
   - name: health
     description: Health operations
+  - name: profile
+    description: User profile and onboarding
+  - name: plan
+    description: Larry's coordinated schedule
+  - name: tasks
+  - name: habits
+  - name: goals
+  - name: rewards
+  - name: notifications
+  - name: reports
+  - name: sensei
+  - name: hassan
+  - name: drneo
 paths:
   /healthz:
     get:
@@ -24,7 +37,744 @@ paths:
             application/json:
               schema:
                 $ref: "#/components/schemas/HealthStatus"
+
+  # ---------- Profile & Onboarding ----------
+  /profile:
+    get:
+      operationId: getProfile
+      tags: [profile]
+      summary: Get the current user's profile
+      responses:
+        "200":
+          description: Profile
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Profile"
+    patch:
+      operationId: updateProfile
+      tags: [profile]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/ProfileUpdate"
+      responses:
+        "200":
+          description: Updated profile
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Profile"
+  /profile/onboarding:
+    post:
+      operationId: completeOnboarding
+      tags: [profile]
+      summary: Submit initial onboarding answers collected by Larry
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/OnboardingInput"
+      responses:
+        "200":
+          description: Profile after onboarding
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Profile"
+  /profile/team-setup/sensei:
+    post:
+      operationId: submitSenseiSetup
+      tags: [profile, sensei]
+      summary: Submit Sensei's learning intake questions
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/SenseiSetupInput"
+      responses:
+        "200":
+          description: Updated profile
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Profile"
+  /profile/team-setup/hassan:
+    post:
+      operationId: submitHassanSetup
+      tags: [profile, hassan]
+      summary: Submit Hassan's health intake questions
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/HassanSetupInput"
+      responses:
+        "200":
+          description: Updated profile
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Profile"
+  /profile/team-setup/drneo:
+    post:
+      operationId: submitDrNeoSetup
+      tags: [profile, drneo]
+      summary: Submit Dr. Neo's behavior intake questions
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/DrNeoSetupInput"
+      responses:
+        "200":
+          description: Updated profile
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Profile"
+  /profile/lifestyle-plan:
+    post:
+      operationId: submitLifestylePlan
+      tags: [profile, plan]
+      summary: Run Larry's lifestyle planning session and generate week one
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/LifestylePlanInput"
+      responses:
+        "200":
+          description: Generated week-one plan items
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/PlanItem"
+
+  # ---------- Dashboards ----------
+  /dashboard/larry:
+    get:
+      operationId: getLarryDashboard
+      tags: [plan]
+      summary: Larry's command center summary
+      responses:
+        "200":
+          description: Dashboard summary
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/LarryDashboard"
+  /dashboard/sensei:
+    get:
+      operationId: getSenseiDashboard
+      tags: [sensei]
+      responses:
+        "200":
+          description: Dashboard summary
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/SenseiDashboard"
+  /dashboard/hassan:
+    get:
+      operationId: getHassanDashboard
+      tags: [hassan]
+      responses:
+        "200":
+          description: Dashboard summary
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/HassanDashboard"
+  /dashboard/drneo:
+    get:
+      operationId: getDrNeoDashboard
+      tags: [drneo]
+      responses:
+        "200":
+          description: Dashboard summary
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/DrNeoDashboard"
+
+  # ---------- Plan ----------
+  /plan/today:
+    get:
+      operationId: getTodayPlan
+      tags: [plan]
+      responses:
+        "200":
+          description: Today's plan items
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/PlanItem"
+  /plan/week:
+    get:
+      operationId: getWeekPlan
+      tags: [plan]
+      responses:
+        "200":
+          description: This week's plan items
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/PlanItem"
+  /plan/items/{id}:
+    patch:
+      operationId: updatePlanItem
+      tags: [plan]
+      parameters:
+        - $ref: "#/components/parameters/IdParam"
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/PlanItemUpdate"
+      responses:
+        "200":
+          description: Updated plan item
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/PlanItem"
+  /plan/items/{id}/complete:
+    post:
+      operationId: completePlanItem
+      tags: [plan]
+      parameters:
+        - $ref: "#/components/parameters/IdParam"
+      responses:
+        "200":
+          description: Completed plan item
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/PlanItem"
+
+  # ---------- Tasks ----------
+  /tasks:
+    get:
+      operationId: listTasks
+      tags: [tasks]
+      responses:
+        "200":
+          description: Tasks
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/Task"
+    post:
+      operationId: createTask
+      tags: [tasks]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/TaskInput"
+      responses:
+        "201":
+          description: Created task
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Task"
+  /tasks/{id}:
+    patch:
+      operationId: updateTask
+      tags: [tasks]
+      parameters:
+        - $ref: "#/components/parameters/IdParam"
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/TaskUpdate"
+      responses:
+        "200":
+          description: Updated task
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Task"
+    delete:
+      operationId: deleteTask
+      tags: [tasks]
+      parameters:
+        - $ref: "#/components/parameters/IdParam"
+      responses:
+        "204":
+          description: Deleted
+
+  # ---------- Habits ----------
+  /habits:
+    get:
+      operationId: listHabits
+      tags: [habits]
+      responses:
+        "200":
+          description: Habits
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/Habit"
+    post:
+      operationId: createHabit
+      tags: [habits]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/HabitInput"
+      responses:
+        "201":
+          description: Created habit
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Habit"
+  /habits/{id}:
+    patch:
+      operationId: updateHabit
+      tags: [habits]
+      parameters:
+        - $ref: "#/components/parameters/IdParam"
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/HabitUpdate"
+      responses:
+        "200":
+          description: Updated habit
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Habit"
+    delete:
+      operationId: deleteHabit
+      tags: [habits]
+      parameters:
+        - $ref: "#/components/parameters/IdParam"
+      responses:
+        "204":
+          description: Deleted
+  /habits/{id}/checkin:
+    post:
+      operationId: checkinHabit
+      tags: [habits]
+      parameters:
+        - $ref: "#/components/parameters/IdParam"
+      responses:
+        "200":
+          description: Habit after check-in
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Habit"
+
+  # ---------- Goals ----------
+  /goals:
+    get:
+      operationId: listGoals
+      tags: [goals]
+      responses:
+        "200":
+          description: Goals
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/Goal"
+    post:
+      operationId: createGoal
+      tags: [goals]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/GoalInput"
+      responses:
+        "201":
+          description: Created goal
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Goal"
+  /goals/{id}:
+    patch:
+      operationId: updateGoal
+      tags: [goals]
+      parameters:
+        - $ref: "#/components/parameters/IdParam"
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/GoalUpdate"
+      responses:
+        "200":
+          description: Updated goal
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Goal"
+    delete:
+      operationId: deleteGoal
+      tags: [goals]
+      parameters:
+        - $ref: "#/components/parameters/IdParam"
+      responses:
+        "204":
+          description: Deleted
+
+  # ---------- Rewards ----------
+  /rewards:
+    get:
+      operationId: getRewards
+      tags: [rewards]
+      responses:
+        "200":
+          description: Reward summary
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/RewardSummary"
+
+  # ---------- Notifications ----------
+  /notifications:
+    get:
+      operationId: listNotifications
+      tags: [notifications]
+      responses:
+        "200":
+          description: Notifications
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/Notification"
+  /notifications/{id}/read:
+    patch:
+      operationId: markNotificationRead
+      tags: [notifications]
+      parameters:
+        - $ref: "#/components/parameters/IdParam"
+      responses:
+        "200":
+          description: Updated notification
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Notification"
+  /notifications/read-all:
+    patch:
+      operationId: markAllNotificationsRead
+      tags: [notifications]
+      responses:
+        "200":
+          description: All notifications
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/Notification"
+
+  # ---------- Reports ----------
+  /reports/overview:
+    get:
+      operationId: getOverviewReport
+      tags: [reports]
+      responses:
+        "200":
+          description: Overview report
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/OverviewReport"
+  /reports/daily:
+    get:
+      operationId: getDailyReport
+      tags: [reports]
+      responses:
+        "200":
+          description: Latest daily report
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/DailyReport"
+  /reports/weekly:
+    get:
+      operationId: getWeeklyReport
+      tags: [reports]
+      responses:
+        "200":
+          description: Latest weekly report
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/WeeklyReport"
+
+  # ---------- Sensei ----------
+  /sensei/learning-paths:
+    get:
+      operationId: listLearningPaths
+      tags: [sensei]
+      responses:
+        "200":
+          description: Learning paths
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/LearningPath"
+  /sensei/learning-paths/{id}/start:
+    post:
+      operationId: startLearningPath
+      tags: [sensei]
+      parameters:
+        - $ref: "#/components/parameters/IdParam"
+      responses:
+        "200":
+          description: Updated learning path
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/LearningPath"
+  /sensei/flashcards:
+    get:
+      operationId: listFlashcards
+      tags: [sensei]
+      responses:
+        "200":
+          description: Flashcards
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/Flashcard"
+  /sensei/notes:
+    get:
+      operationId: listStudyNotes
+      tags: [sensei]
+      responses:
+        "200":
+          description: Study notes
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/StudyNote"
+    post:
+      operationId: createStudyNote
+      tags: [sensei]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/StudyNoteInput"
+      responses:
+        "201":
+          description: Created note
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/StudyNote"
+
+  # ---------- Hassan ----------
+  /hassan/programs:
+    get:
+      operationId: listTrainingPrograms
+      tags: [hassan]
+      responses:
+        "200":
+          description: Training programs
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/TrainingProgram"
+  /hassan/water:
+    get:
+      operationId: getWaterToday
+      tags: [hassan]
+      responses:
+        "200":
+          description: Today's water log
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/WaterLog"
+    post:
+      operationId: logWater
+      tags: [hassan]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/WaterLogInput"
+      responses:
+        "200":
+          description: Updated water log
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/WaterLog"
+  /hassan/sleep:
+    get:
+      operationId: listSleepLogs
+      tags: [hassan]
+      responses:
+        "200":
+          description: Sleep logs
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/SleepLog"
+    post:
+      operationId: logSleep
+      tags: [hassan]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/SleepLogInput"
+      responses:
+        "201":
+          description: Created sleep log
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/SleepLog"
+  /hassan/workout-history:
+    get:
+      operationId: listWorkoutHistory
+      tags: [hassan]
+      responses:
+        "200":
+          description: Completed workout sessions
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/WorkoutSession"
+
+  # ---------- Dr. Neo ----------
+  /drneo/programs:
+    get:
+      operationId: listBehaviorPrograms
+      tags: [drneo]
+      responses:
+        "200":
+          description: Behavior programs
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/BehaviorProgram"
+  /drneo/brain-topics:
+    get:
+      operationId: listBrainTopics
+      tags: [drneo]
+      responses:
+        "200":
+          description: Brain Academy topics
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/BrainTopic"
+  /drneo/mood:
+    get:
+      operationId: listMoodEntries
+      tags: [drneo]
+      responses:
+        "200":
+          description: Mood history
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/MoodEntry"
+    post:
+      operationId: logMood
+      tags: [drneo]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/MoodEntryInput"
+      responses:
+        "201":
+          description: Created mood entry
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/MoodEntry"
+  /drneo/session-history:
+    get:
+      operationId: listDrNeoSessionHistory
+      tags: [drneo]
+      responses:
+        "200":
+          description: Completed Dr. Neo sessions
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/DevelopmentSession"
+
 components:
+  parameters:
+    IdParam:
+      name: id
+      in: path
+      required: true
+      schema:
+        type: integer
   schemas:
     HealthStatus:
       type: object
@@ -34,3 +784,466 @@ components:
       required:
         - status
 
+    # ---------- Profile ----------
+    Profile:
+      type: object
+      required:
+        [
+          id,
+          name,
+          onboardingCompleted,
+          teamSetupCompleted,
+          lifestylePlanCompleted,
+        ]
+      properties:
+        id: { type: integer }
+        name: { type: string }
+        mainGoal: { type: ["string", "null"] }
+        biggestChallenge: { type: ["string", "null"] }
+        phoneUsageHours: { type: ["integer", "null"] }
+        currentSituation: { type: ["string", "null"] }
+        onboardingCompleted: { type: boolean }
+        teamSetupCompleted: { type: boolean }
+        senseiSetupCompleted: { type: boolean }
+        hassanSetupCompleted: { type: boolean }
+        drneoSetupCompleted: { type: boolean }
+        lifestylePlanCompleted: { type: boolean }
+        wakeTime: { type: ["string", "null"] }
+        sleepTime: { type: ["string", "null"] }
+        scheduleStyle:
+          type: ["string", "null"]
+          enum: [fixed, flexible, null]
+    ProfileUpdate:
+      type: object
+      properties:
+        name: { type: string }
+        wakeTime: { type: string }
+        sleepTime: { type: string }
+        scheduleStyle:
+          type: string
+          enum: [fixed, flexible]
+    OnboardingInput:
+      type: object
+      required: [name, mainGoal, biggestChallenge, phoneUsageHours, currentSituation]
+      properties:
+        name: { type: string, minLength: 1 }
+        mainGoal: { type: string }
+        biggestChallenge: { type: string }
+        phoneUsageHours: { type: integer }
+        currentSituation: { type: string }
+    SenseiSetupInput:
+      type: object
+      required: [isStudent, skillsToLearn, currentLevel, availableTimePerWeek, learningGoal]
+      properties:
+        isStudent: { type: boolean }
+        skillsToLearn:
+          type: array
+          items: { type: string }
+        currentLevel:
+          type: string
+          enum: [beginner, intermediate, advanced]
+        availableTimePerWeek: { type: string }
+        learningGoal: { type: string }
+    HassanSetupInput:
+      type: object
+      required: [age, gender, heightCm, weightKg, healthGoal, activityLevel, trainingDaysPerWeek]
+      properties:
+        age: { type: integer }
+        gender:
+          type: string
+          enum: [male, female, other]
+        heightCm: { type: number }
+        weightKg: { type: number }
+        healthGoal:
+          type: string
+          enum: [lose_weight, build_muscle, increase_activity, improve_fitness, maintain_health]
+        activityLevel:
+          type: string
+          enum: [sedentary, light, moderate, active]
+        trainingDaysPerWeek: { type: integer }
+    DrNeoSetupInput:
+      type: object
+      required: [improvementFocus, habitsToChange, focusLevel, stressLevel, sleepQuality, developmentGoal]
+      properties:
+        improvementFocus: { type: string }
+        habitsToChange:
+          type: array
+          items: { type: string }
+        focusLevel: { type: integer, minimum: 1, maximum: 5 }
+        stressLevel: { type: integer, minimum: 1, maximum: 5 }
+        sleepQuality: { type: integer, minimum: 1, maximum: 5 }
+        developmentGoal: { type: string }
+    LifestylePlanInput:
+      type: object
+      required: [wakeTime, sleepTime, learningTime, exerciseTime, developmentTime, scheduleStyle]
+      properties:
+        wakeTime: { type: string }
+        sleepTime: { type: string }
+        learningTime: { type: string }
+        exerciseTime: { type: string }
+        developmentTime: { type: string }
+        scheduleStyle:
+          type: string
+          enum: [fixed, flexible]
+
+    # ---------- Plan ----------
+    PlanItem:
+      type: object
+      required: [id, character, category, title, dayOfWeek, startTime, durationMinutes, completed]
+      properties:
+        id: { type: integer }
+        character:
+          type: string
+          enum: [larry, sensei, hassan, drneo]
+        category:
+          type: string
+          enum: [learning, health, behavior, personal]
+        title: { type: string }
+        dayOfWeek:
+          type: string
+          enum: [mon, tue, wed, thu, fri, sat, sun]
+        startTime: { type: string }
+        durationMinutes: { type: integer }
+        completed: { type: boolean }
+    PlanItemUpdate:
+      type: object
+      properties:
+        title: { type: string }
+        dayOfWeek:
+          type: string
+          enum: [mon, tue, wed, thu, fri, sat, sun]
+        startTime: { type: string }
+        durationMinutes: { type: integer }
+
+    # ---------- Tasks ----------
+    Task:
+      type: object
+      required: [id, title, completed, createdAt]
+      properties:
+        id: { type: integer }
+        title: { type: string }
+        description: { type: ["string", "null"] }
+        dueDate: { type: ["string", "null"] }
+        completed: { type: boolean }
+        createdAt: { type: string }
+    TaskInput:
+      type: object
+      required: [title]
+      properties:
+        title: { type: string, minLength: 1 }
+        description: { type: string }
+        dueDate: { type: string }
+    TaskUpdate:
+      type: object
+      properties:
+        title: { type: string, minLength: 1 }
+        description: { type: string }
+        dueDate: { type: string }
+        completed: { type: boolean }
+
+    # ---------- Habits ----------
+    Habit:
+      type: object
+      required: [id, title, category, streak, completionRate, active]
+      properties:
+        id: { type: integer }
+        title: { type: string }
+        category:
+          type: string
+          enum: [learning, health, behavior, personal]
+        streak: { type: integer }
+        completionRate: { type: number }
+        active: { type: boolean }
+        lastCheckinDate: { type: ["string", "null"] }
+    HabitInput:
+      type: object
+      required: [title, category]
+      properties:
+        title: { type: string, minLength: 1 }
+        category:
+          type: string
+          enum: [learning, health, behavior, personal]
+    HabitUpdate:
+      type: object
+      properties:
+        title: { type: string, minLength: 1 }
+        active: { type: boolean }
+
+    # ---------- Goals ----------
+    Goal:
+      type: object
+      required: [id, title, category, progressPercent, status, startDate]
+      properties:
+        id: { type: integer }
+        title: { type: string }
+        category:
+          type: string
+          enum: [learning, health, behavior, personal]
+        targetDate: { type: ["string", "null"] }
+        startDate: { type: string }
+        progressPercent: { type: number }
+        status:
+          type: string
+          enum: [active, completed, paused]
+    GoalInput:
+      type: object
+      required: [title, category]
+      properties:
+        title: { type: string, minLength: 1 }
+        category:
+          type: string
+          enum: [learning, health, behavior, personal]
+        targetDate: { type: string }
+    GoalUpdate:
+      type: object
+      properties:
+        title: { type: string, minLength: 1 }
+        targetDate: { type: string }
+        progressPercent: { type: number }
+        status:
+          type: string
+          enum: [active, completed, paused]
+
+    # ---------- Rewards ----------
+    Achievement:
+      type: object
+      required: [id, title, description, unlockedAt]
+      properties:
+        id: { type: integer }
+        title: { type: string }
+        description: { type: string }
+        unlockedAt: { type: string }
+    RewardSummary:
+      type: object
+      required: [level, xp, xpToNextLevel, streak, achievements]
+      properties:
+        level: { type: integer }
+        xp: { type: integer }
+        xpToNextLevel: { type: integer }
+        streak: { type: integer }
+        achievements:
+          type: array
+          items:
+            $ref: "#/components/schemas/Achievement"
+
+    # ---------- Notifications ----------
+    Notification:
+      type: object
+      required: [id, title, message, type, createdAt, read]
+      properties:
+        id: { type: integer }
+        title: { type: string }
+        message: { type: string }
+        type:
+          type: string
+          enum: [larry, sensei, hassan, drneo, system]
+        createdAt: { type: string }
+        read: { type: boolean }
+
+    # ---------- Reports ----------
+    OverviewReport:
+      type: object
+      required: [weeklyCompletionRate, xp, level, streak, learningHours, workoutsCompleted, sessionsCompleted]
+      properties:
+        weeklyCompletionRate: { type: number }
+        xp: { type: integer }
+        level: { type: integer }
+        streak: { type: integer }
+        learningHours: { type: number }
+        workoutsCompleted: { type: integer }
+        sessionsCompleted: { type: integer }
+    DailyReport:
+      type: object
+      required: [date, completionRate, lessonsCompleted, workoutsCompleted, sessionsCompleted, habitsCompleted, xpEarned, streak, note]
+      properties:
+        date: { type: string }
+        completionRate: { type: number }
+        lessonsCompleted: { type: integer }
+        workoutsCompleted: { type: integer }
+        sessionsCompleted: { type: integer }
+        habitsCompleted: { type: integer }
+        xpEarned: { type: integer }
+        streak: { type: integer }
+        note: { type: string }
+    WeeklyReport:
+      type: object
+      required: [weekStart, weekEnd, completionRate, previousWeekCompletionRate, newAchievements, note]
+      properties:
+        weekStart: { type: string }
+        weekEnd: { type: string }
+        completionRate: { type: number }
+        previousWeekCompletionRate: { type: number }
+        newAchievements:
+          type: array
+          items: { type: string }
+        note: { type: string }
+
+    # ---------- Sensei ----------
+    LearningPath:
+      type: object
+      required: [id, title, description, progressPercent, status, modulesCompleted, totalModules]
+      properties:
+        id: { type: integer }
+        title: { type: string }
+        description: { type: string }
+        progressPercent: { type: number }
+        status:
+          type: string
+          enum: [not_started, in_progress, completed]
+        modulesCompleted: { type: integer }
+        totalModules: { type: integer }
+    Flashcard:
+      type: object
+      required: [id, front, back, pathTitle]
+      properties:
+        id: { type: integer }
+        front: { type: string }
+        back: { type: string }
+        pathTitle: { type: string }
+    StudyNote:
+      type: object
+      required: [id, title, content, createdAt]
+      properties:
+        id: { type: integer }
+        title: { type: string }
+        content: { type: string }
+        createdAt: { type: string }
+    StudyNoteInput:
+      type: object
+      required: [title, content]
+      properties:
+        title: { type: string, minLength: 1 }
+        content: { type: string }
+
+    # ---------- Hassan ----------
+    TrainingProgram:
+      type: object
+      required: [id, title, goal, progressPercent, daysRemaining, status]
+      properties:
+        id: { type: integer }
+        title: { type: string }
+        goal: { type: string }
+        progressPercent: { type: number }
+        daysRemaining: { type: integer }
+        status:
+          type: string
+          enum: [not_started, in_progress, completed]
+    WaterLog:
+      type: object
+      required: [date, glassesConsumed, dailyGoal]
+      properties:
+        date: { type: string }
+        glassesConsumed: { type: integer }
+        dailyGoal: { type: integer }
+    WaterLogInput:
+      type: object
+      required: [glasses]
+      properties:
+        glasses: { type: integer, minimum: 1 }
+    SleepLog:
+      type: object
+      required: [id, date, hours]
+      properties:
+        id: { type: integer }
+        date: { type: string }
+        hours: { type: number }
+    SleepLogInput:
+      type: object
+      required: [hours]
+      properties:
+        hours: { type: number, minimum: 0, maximum: 24 }
+    WorkoutSession:
+      type: object
+      required: [id, title, date, durationMinutes, completed]
+      properties:
+        id: { type: integer }
+        title: { type: string }
+        date: { type: string }
+        durationMinutes: { type: integer }
+        completed: { type: boolean }
+
+    # ---------- Dr. Neo ----------
+    BehaviorProgram:
+      type: object
+      required: [id, title, description, progressPercent, status]
+      properties:
+        id: { type: integer }
+        title: { type: string }
+        description: { type: string }
+        progressPercent: { type: number }
+        status:
+          type: string
+          enum: [not_started, in_progress, completed]
+    BrainTopic:
+      type: object
+      required: [id, title, summary, readAt]
+      properties:
+        id: { type: integer }
+        title: { type: string }
+        summary: { type: string }
+        readAt: { type: ["string", "null"] }
+    MoodEntry:
+      type: object
+      required: [id, date, mood]
+      properties:
+        id: { type: integer }
+        date: { type: string }
+        mood:
+          type: string
+          enum: [great, good, okay, low, stressed]
+        note: { type: ["string", "null"] }
+    MoodEntryInput:
+      type: object
+      required: [mood]
+      properties:
+        mood:
+          type: string
+          enum: [great, good, okay, low, stressed]
+        note: { type: string }
+    DevelopmentSession:
+      type: object
+      required: [id, title, date, durationMinutes, completed]
+      properties:
+        id: { type: integer }
+        title: { type: string }
+        date: { type: string }
+        durationMinutes: { type: integer }
+        completed: { type: boolean }
+
+    # ---------- Dashboards ----------
+    LarryDashboard:
+      type: object
+      required: [todayCompletionPercent, currentTaskTitle, nextSessionTitle, nextSessionTime, level, xp, streak]
+      properties:
+        todayCompletionPercent: { type: number }
+        currentTaskTitle: { type: ["string", "null"] }
+        nextSessionTitle: { type: ["string", "null"] }
+        nextSessionTime: { type: ["string", "null"] }
+        level: { type: integer }
+        xp: { type: integer }
+        streak: { type: integer }
+    SenseiDashboard:
+      type: object
+      required: [currentPathTitle, currentPathProgress, currentLessonTitle, learningHoursThisWeek]
+      properties:
+        currentPathTitle: { type: ["string", "null"] }
+        currentPathProgress: { type: number }
+        currentLessonTitle: { type: ["string", "null"] }
+        learningHoursThisWeek: { type: number }
+    HassanDashboard:
+      type: object
+      required: [currentProgramTitle, currentProgramProgress, streakDays, waterGlassesToday, waterGoal]
+      properties:
+        currentProgramTitle: { type: ["string", "null"] }
+        currentProgramProgress: { type: number }
+        streakDays: { type: integer }
+        waterGlassesToday: { type: integer }
+        waterGoal: { type: integer }
+    DrNeoDashboard:
+      type: object
+      required: [currentProgramTitle, currentProgramProgress, todaySessionTitle, focusScore]
+      properties:
+        currentProgramTitle: { type: ["string", "null"] }
+        currentProgramProgress: { type: number }
+        todaySessionTitle: { type: ["string", "null"] }
+        focusScore: { type: number }

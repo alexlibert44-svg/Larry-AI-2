@@ -1,0 +1,27 @@
+kind = "web"
+previewPath = "/"
+title = "Your Time with Larry AI"
+version = "1.0.0"
+id = "artifacts/larry-ai"
+router = "path"
+
+[[services]]
+name = "web"
+paths = [ "/" ]
+localPort = 23253
+
+[services.development]
+run = "pnpm --filter @workspace/larry-ai run dev"
+
+[services.production]
+build = [ "pnpm", "--filter", "@workspace/larry-ai", "run", "build" ]
+serve = "static"
+publicDir = "artifacts/larry-ai/dist/public"
+
+[[services.production.rewrites]]
+from = "/*"
+to = "/index.html"
+
+[services.env]
+PORT = "23253"
+BASE_PATH = "/"
